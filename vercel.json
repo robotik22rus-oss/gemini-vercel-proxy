@@ -3,6 +3,7 @@
     { "source": "/v1/:path*", "destination": "/api/v1/:path*" }
   ],
   "functions": {
-    "api/v1/chat/completions.js": { "maxDuration": 60 }
+    "api/v1/chat/completions.js": { "maxDuration": 300 },
+    "api/v1/images/edits.js": { "maxDuration": 300 }
   }
 }
