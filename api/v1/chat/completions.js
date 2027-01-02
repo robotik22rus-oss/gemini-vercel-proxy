@@ -120,6 +120,15 @@ function safeJson(value) {
   }
 }
 
+// Gemini requires functionResponse.response to be a Struct (object). A tool
+// result that is a JSON array (or a scalar) must be wrapped, otherwise the API
+// rejects it with 400 "Proto field is not repeating, cannot start list".
+function responseObject(value) {
+  const v = safeJson(value);
+  if (v && typeof v === 'object' && !Array.isArray(v)) return v;
+  return { result: v };
+}
+
 function sanitizeSchema(schema) {
   if (Array.isArray(schema)) return schema.map(sanitizeSchema);
   if (!schema || typeof schema !== 'object') return schema;
@@ -163,7 +172,7 @@ async function toGeminiRequest(body) {
       const name = message.name || pendingToolNames.get(message.tool_call_id) || 'tool';
       contents.push({
         role: 'user',
-        parts: [{ functionResponse: { name, response: safeJson(message.content) } }],
+        parts: [{ functionResponse: { name, response: responseObject(message.content) } }],
       });
       continue;
     }
